@@ -216,6 +216,13 @@ class _AppBottomNavBar extends StatelessWidget {
       decoration: const BoxDecoration(
         color: AppColors.white,
         border: Border(top: BorderSide(color: AppColors.borderGray)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.cardShadow,
+            blurRadius: 18,
+            offset: Offset(0, -4),
+          ),
+        ],
       ),
       child: SizedBox(
         height: AppDimensions.bottomNavHeight,
@@ -231,17 +238,34 @@ class _AppBottomNavBar extends StatelessWidget {
                 label: item.label,
                 child: InkWell(
                   onTap: () => onTap(index),
+                  splashColor: AppColors.softBlueTint,
+                  highlightColor: Colors.transparent,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(item.icon, color: color, size: 22),
-                      const SizedBox(height: 4),
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? AppColors.softBlueTint
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                        ),
+                        child: Icon(item.icon, color: color, size: 21),
+                      ),
+                      const SizedBox(height: 3),
                       Text(
                         item.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.caption.copyWith(
                           color: color,
+                          fontSize: 11.5,
                           fontWeight:
                               selected ? FontWeight.w700 : FontWeight.w500,
                         ),
@@ -293,8 +317,27 @@ class _AppMainDrawer extends ConsumerWidget {
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.sm,
+                ),
                 children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.sm,
+                      AppSpacing.xs,
+                      AppSpacing.sm,
+                      AppSpacing.xs,
+                    ),
+                    child: Text(
+                      'CONTEÚDO & PROGRAMAÇÃO',
+                      style: AppTypography.caption.copyWith(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ),
                   _DrawerItem(
                     icon: LucideIcons.calendarDays,
                     title: 'Grade de Programação',
@@ -313,7 +356,26 @@ class _AppMainDrawer extends ConsumerWidget {
                       context.push('/downloads');
                     },
                   ),
-                  const Divider(height: AppSpacing.md),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                    child: Divider(height: 1),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.sm,
+                      AppSpacing.xs,
+                      AppSpacing.sm,
+                      AppSpacing.xs,
+                    ),
+                    child: Text(
+                      'INSTITUCIONAL & CONTA',
+                      style: AppTypography.caption.copyWith(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ),
                   _DrawerItem(
                     icon: LucideIcons.info,
                     title: 'Sobre a Rádio & Blog',
@@ -368,6 +430,13 @@ class _DrawerItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 2,
+      ),
       leading: Container(
         width: 40,
         height: 40,

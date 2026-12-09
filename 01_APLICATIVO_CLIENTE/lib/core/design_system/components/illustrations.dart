@@ -24,6 +24,8 @@ class EditorialIllustration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final assetPath = _assetForSlot(slot);
+
     return ClipRRect(
       borderRadius: borderRadius,
       child: imageUrl != null && imageUrl!.isNotEmpty
@@ -32,8 +34,41 @@ class EditorialIllustration extends StatelessWidget {
               fit: fit,
               errorBuilder: (_, _, _) => _buildPainter(),
             )
-          : _buildPainter(),
+          : assetPath != null
+              ? Image.asset(
+                  assetPath,
+                  fit: fit,
+                  gaplessPlayback: true,
+                  filterQuality: FilterQuality.medium,
+                  errorBuilder: (_, _, _) => _buildPainter(),
+                )
+              : _buildPainter(),
     );
+  }
+
+  String? _assetForSlot(IllustrationSlotType slot) {
+    switch (slot) {
+      case IllustrationSlotType.studioMicrophone:
+        return 'assets/images/studio_mic_hero.jpg';
+      case IllustrationSlotType.podcastConversaBoa:
+        return 'assets/images/podcast_conversa_boa.jpg';
+      case IllustrationSlotType.podcastBastidores:
+        return 'assets/images/podcast_bastidores.jpg';
+      case IllustrationSlotType.podcastDebate:
+        return 'assets/images/podcast_debate.jpg';
+      case IllustrationSlotType.podcastMusic:
+        return 'assets/images/podcast_musica.jpg';
+      case IllustrationSlotType.newsCityscape:
+        return 'assets/images/news_itaperuna_featured.jpg';
+      case IllustrationSlotType.newsInfrastructure:
+        return 'assets/images/news_obras.jpg';
+      case IllustrationSlotType.newsSports:
+        return 'assets/images/news_esporte.jpg';
+      case IllustrationSlotType.newsBusiness:
+        return 'assets/images/news_negocios.jpg';
+      default:
+        return null;
+    }
   }
 
   Widget _buildPainter() {

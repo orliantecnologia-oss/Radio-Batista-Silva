@@ -125,11 +125,11 @@ abstract final class PrototypeSeedData {
     ),
     NewsArticle(
       id: 'news-esporte-03',
-      title: 'Esporte movimenta Itaperuna neste fim de semana',
+      title: 'Esporte movimenta a Paraíba neste fim de semana',
       summary:
-          'Torneios regionais, corrida de rua e campeonatos de base reúnem atletas e famílias em programação aberta.',
+          'Torneios regionais, corrida de rua e campeonatos de base reúnem atletas e famílias paraibanas em programação aberta.',
       content: [
-        'O calendário esportivo de Itaperuna ganha força neste fim de semana com disputas em diversas modalidades e participação recorde de equipes locais.',
+        'O calendário esportivo da Paraíba ganha força neste fim de semana com disputas em diversas modalidades e participação recorde de equipes locais.',
         'A organização confirmou estrutura de apoio ao público, hidratação e transmissão dos resultados nos boletins da Rádio Batista Silva.',
       ],
       category: 'Esporte',

@@ -236,13 +236,10 @@ class _FeaturedPodcastCard extends StatelessWidget {
           ),
           child: Stack(
             children: [
-              const Positioned(
-                left: -10,
-                top: 0,
-                bottom: 0,
-                width: 150,
-                child: EditorialIllustration(
-                  slot: IllustrationSlotType.studioMicrophone,
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/images/banner_podcast_conversa_boa.jpg',
+                  fit: BoxFit.cover,
                 ),
               ),
               Positioned.fill(

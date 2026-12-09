@@ -41,20 +41,19 @@ class RadioPlayerScreen extends ConsumerWidget {
     final isLoading = isLiveActive && audio.isLoading;
 
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(0, -0.35),
-            radius: 1.1,
-            colors: [
-              AppColors.playerRadialCenter,
-              AppColors.playerDarkBg,
-            ],
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/bg_radio_player.jpg',
+            fit: BoxFit.cover,
           ),
-        ),
-        child: SafeArea(
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.playerDarkBg.withValues(alpha: 0.42),
+            ),
+          ),
+          SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.screenPadding,
@@ -244,6 +243,7 @@ class RadioPlayerScreen extends ConsumerWidget {
             ),
           ),
         ),
+      ],
       ),
     );
   }

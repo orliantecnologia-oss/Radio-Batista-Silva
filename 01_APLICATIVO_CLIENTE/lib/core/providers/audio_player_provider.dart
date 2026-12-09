@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -115,15 +116,19 @@ class AudioPlayerState {
 class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
   static const _prefsDownloadsKey = 'rbs_downloaded_episodes';
   static const _prefsFavoriteKey = 'rbs_radio_favorite';
+  static const _demoStreamAsset = 'audio/radio_stream_demo.mp3';
 
+  final AudioPlayer _player = AudioPlayer();
   Timer? _progressTimer;
   Timer? _connectTimer;
+  bool _hasStartedAudio = false;
 
   @override
   AudioPlayerState build() {
     ref.onDispose(() {
       _progressTimer?.cancel();
       _connectTimer?.cancel();
+      unawaited(_player.dispose());
     });
     unawaited(_loadPersistedState());
     return AudioPlayerState.initial();
@@ -157,10 +162,24 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
       position: Duration.zero,
     );
 
-    _connectTimer = Timer(const Duration(milliseconds: 550), () {
+    unawaited(_startAssetPlayback(loop: true));
+  }
+
+  Future<void> _startAssetPlayback({required bool loop}) async {
+    try {
+      await _player.setReleaseMode(loop ? ReleaseMode.loop : ReleaseMode.stop);
+      await _player.setPlaybackRate(
+        loop ? 1.0 : state.playbackSpeed,
+      );
+      await _player.play(AssetSource(_demoStreamAsset));
+      _hasStartedAudio = true;
       state = state.copyWith(status: RadioStreamStatus.playing);
       _startTicker();
-    });
+    } catch (_) {
+      // Fallback to visual simulation if audio context is blocked in headless tests.
+      state = state.copyWith(status: RadioStreamStatus.playing);
+      _startTicker();
+    }
   }
 
   void playPodcastEpisode(PodcastEpisode episode) {
@@ -179,21 +198,20 @@ class AudioPlayerNotifier extends Notifier<AudioPlayerState> {
       position: resumeSame ? state.position : Duration.zero,
     );
 
-    _connectTimer = Timer(const Duration(milliseconds: 350), () {
-      state = state.copyWith(status: RadioStreamStatus.playing);
-      _startTicker();
-    });
+    unawaited(_startAssetPlayback(loop: false));
   }
 
   void togglePlayPause() {
     if (state.isLoading) return;
     if (state.isPlaying) {
       _progressTimer?.cancel();
+      unawaited(_player.pause());
       state = state.copyWith(status: RadioStreamStatus.paused);
     } else {
-      if (state.sourceType == AudioSourceType.liveRadio) {
+      if (state.sourceType == AudioSourceType.liveRadio && !_hasStartedAudio) {
         playLiveRadio();
       } else {
+        unawaited(_player.resume());
         state = state.copyWith(status: RadioStreamStatus.playing);
         _startTicker();
       }

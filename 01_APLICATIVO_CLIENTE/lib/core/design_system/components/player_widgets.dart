@@ -46,8 +46,9 @@ class _LiveBadgeState extends State<LiveBadge>
   @override
   Widget build(BuildContext context) {
     final reducedMotion = AppMotion.isReducedMotion(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    return RepaintBoundary(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: AppColors.liveRed,
         borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -83,6 +84,7 @@ class _LiveBadgeState extends State<LiveBadge>
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -143,40 +145,49 @@ class _AudioWaveformVisualizerState extends State<AudioWaveformVisualizer>
   @override
   Widget build(BuildContext context) {
     final reducedMotion = AppMotion.isReducedMotion(context);
-    return SizedBox(
-      height: widget.height,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (_, _) {
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: List.generate(widget.barCount, (index) {
-              final centerFactor =
-                  1.0 - ((index - widget.barCount / 2).abs() / (widget.barCount / 1.7)).clamp(0.0, 0.8);
-              final phase = (index * 0.45) +
-                  ((widget.isPlaying && !reducedMotion)
-                      ? _controller.value * math.pi * 2
-                      : 0.0);
-              final wave = 0.45 + 0.55 * ((math.sin(phase) + 1) / 2);
-              final barHeight =
-                  math.max(4.0, widget.height * centerFactor * (widget.isPlaying ? wave : 0.55));
-              return Expanded(
-                child: Center(
-                  child: Container(
-                    width: 2.8,
-                    height: barHeight,
-                    margin: const EdgeInsets.symmetric(horizontal: 1),
-                    decoration: BoxDecoration(
-                      color: widget.color.withValues(alpha: 0.4 + 0.6 * centerFactor),
-                      borderRadius: BorderRadius.circular(2),
+    return RepaintBoundary(
+      child: SizedBox(
+        height: widget.height,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (_, _) {
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: List.generate(widget.barCount, (index) {
+                final centerFactor = 1.0 -
+                    ((index - widget.barCount / 2).abs() /
+                            (widget.barCount / 1.7))
+                        .clamp(0.0, 0.8);
+                final phase = (index * 0.45) +
+                    ((widget.isPlaying && !reducedMotion)
+                        ? _controller.value * math.pi * 2
+                        : 0.0);
+                final wave = 0.45 + 0.55 * ((math.sin(phase) + 1) / 2);
+                final barHeight = math.max(
+                  4.0,
+                  widget.height *
+                      centerFactor *
+                      (widget.isPlaying ? wave : 0.55),
+                );
+                return Expanded(
+                  child: Center(
+                    child: Container(
+                      width: 2.8,
+                      height: barHeight,
+                      margin: const EdgeInsets.symmetric(horizontal: 1),
+                      decoration: BoxDecoration(
+                        color: widget.color
+                            .withValues(alpha: 0.4 + 0.6 * centerFactor),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
-                ),
-              );
-            }),
-          );
-        },
+                );
+              }),
+            );
+          },
+        ),
       ),
     );
   }

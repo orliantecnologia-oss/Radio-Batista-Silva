@@ -243,17 +243,11 @@ class _LiveRadioHeroCard extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            // Background microphone illustration on right
-            const Positioned(
-              right: -12,
-              top: 0,
-              bottom: 0,
-              width: 170,
-              child: Opacity(
-                opacity: 0.55,
-                child: EditorialIllustration(
-                  slot: IllustrationSlotType.studioMicrophone,
-                ),
+            // Full-bleed custom studio banner background
+            Positioned.fill(
+              child: Image.asset(
+                'assets/images/banner_home_radio.jpg',
+                fit: BoxFit.cover,
               ),
             ),
             // Left readability gradient

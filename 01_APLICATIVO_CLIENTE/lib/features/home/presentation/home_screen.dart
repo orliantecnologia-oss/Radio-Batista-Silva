@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -148,8 +150,8 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.md),
 
-              // 3. Hero Live Radio Card
-              _LiveRadioHeroCard(
+              // 3. Hero Live Radio + Sponsors Carousel (4 slides)
+              _HomeHeroCarousel(
                 isPlaying: isRadioPlaying,
                 isLoading: isRadioLoading,
                 onPlayTap: () {
@@ -159,7 +161,7 @@ class HomeScreen extends ConsumerWidget {
                     ref.read(audioPlayerProvider.notifier).playLiveRadio();
                   }
                 },
-                onCardTap: () => context.go('/radio'),
+                onRadioCardTap: () => context.go('/radio'),
               ),
               const SizedBox(height: AppSpacing.sectionGap),
 
@@ -205,6 +207,269 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 }
+
+
+
+class _HomeHeroCarousel extends StatefulWidget {
+  const _HomeHeroCarousel({
+    required this.isPlaying,
+    required this.isLoading,
+    required this.onPlayTap,
+    required this.onRadioCardTap,
+  });
+
+  final bool isPlaying;
+  final bool isLoading;
+  final VoidCallback onPlayTap;
+  final VoidCallback onRadioCardTap;
+
+  @override
+  State<_HomeHeroCarousel> createState() => _HomeHeroCarouselState();
+}
+
+class _HomeHeroCarouselState extends State<_HomeHeroCarousel> {
+  final PageController _pageController = PageController();
+  Timer? _autoPlayTimer;
+  int _currentPage = 0;
+
+  static const _sponsors = [
+    (
+      title: 'Anuncie Aqui',
+      subtitle: 'Sua marca em destaque 24h na Rádio Batista Silva.',
+      cta: 'Fale Conosco',
+      colorStart: Color(0xFF0A2E5C),
+      colorEnd: Color(0xFF078CEB),
+      imageAsset: 'assets/images/sponsor_01.jpg',
+    ),
+    (
+      title: 'Seu Negócio na Rádio',
+      subtitle: 'Alcance milhares de ouvintes em toda a Paraíba.',
+      cta: 'Patrocinador Oficial',
+      colorStart: Color(0xFF071A3A),
+      colorEnd: Color(0xFF003D83),
+      imageAsset: 'assets/images/sponsor_02.jpg',
+    ),
+    (
+      title: 'Parcerias & Eventos',
+      subtitle: 'Divulgue sua marca, show ou campanha sem censura.',
+      cta: 'Saiba Mais',
+      colorStart: Color(0xFF0F3D6E),
+      colorEnd: Color(0xFF0075D9),
+      imageAsset: 'assets/images/sponsor_03.jpg',
+    ),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _autoPlayTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!mounted || !_pageController.hasClients) return;
+      final next = (_currentPage + 1) % 4;
+      _pageController.animateToPage(
+        next,
+        duration: const Duration(milliseconds: 420),
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _autoPlayTimer?.cancel();
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        SizedBox(
+          height: 208,
+          child: PageView.builder(
+            controller: _pageController,
+            itemCount: 4,
+            onPageChanged: (index) => setState(() => _currentPage = index),
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return SingleChildScrollView(
+                  physics: const NeverScrollableScrollPhysics(),
+                  child: _LiveRadioHeroCard(
+                    isPlaying: widget.isPlaying,
+                    isLoading: widget.isLoading,
+                    onPlayTap: widget.onPlayTap,
+                    onCardTap: widget.onRadioCardTap,
+                  ),
+                );
+              }
+              final sponsor = _sponsors[index - 1];
+              return _SponsorBannerCard(
+                title: sponsor.title,
+                subtitle: sponsor.subtitle,
+                ctaLabel: sponsor.cta,
+                colorStart: sponsor.colorStart,
+                colorEnd: sponsor.colorEnd,
+                imageAsset: sponsor.imageAsset,
+                onTap: () => context.push('/about'),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(4, (index) {
+            final active = index == _currentPage;
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              width: active ? 20 : 7,
+              height: 7,
+              decoration: BoxDecoration(
+                color: active ? AppColors.primaryBlue : AppColors.borderGray,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+            );
+          }),
+        ),
+      ],
+    );
+  }
+}
+
+class _SponsorBannerCard extends StatelessWidget {
+  const _SponsorBannerCard({
+    required this.title,
+    required this.subtitle,
+    required this.ctaLabel,
+    required this.colorStart,
+    required this.colorEnd,
+    required this.onTap,
+    this.imageAsset,
+  });
+
+  final String title;
+  final String subtitle;
+  final String ctaLabel;
+  final Color colorStart;
+  final Color colorEnd;
+  final VoidCallback onTap;
+  final String? imageAsset;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [colorStart, colorEnd],
+          ),
+        ),
+        child: imageAsset != null
+            ? Image.asset(
+                imageAsset!,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+              )
+            : Stack(
+          children: [
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _SponsorIllustrationPainter(accent: colorEnd),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.white.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: Text(
+                      'PATROCINADO',
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.white,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    LucideIcons.megaphone,
+                    color: AppColors.white.withValues(alpha: 0.85),
+                    size: 20,
+                  ),
+                ],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.heading2.copyWith(
+                      color: AppColors.white,
+                      fontSize: 20,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.white.withValues(alpha: 0.88),
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Text(
+                  ctaLabel,
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.navy,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
 
 class _LiveRadioHeroCard extends StatelessWidget {
   const _LiveRadioHeroCard({
@@ -510,4 +775,42 @@ class _HomeFeaturedNewsCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SponsorIllustrationPainter extends CustomPainter {
+  _SponsorIllustrationPainter({required this.accent});
+
+  final Color accent;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rightCenter = Offset(size.width * 0.85, size.height * 0.45);
+    for (var i = 1; i <= 3; i++) {
+      canvas.drawCircle(
+        rightCenter,
+        size.height * (0.22 * i),
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.08 - (i * 0.015))
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+    }
+    canvas.drawCircle(
+      rightCenter,
+      size.height * 0.32,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            accent.withValues(alpha: 0.35),
+            Colors.transparent,
+          ],
+        ).createShader(
+          Rect.fromCircle(center: rightCenter, radius: size.height * 0.35),
+        ),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _SponsorIllustrationPainter oldDelegate) =>
+      oldDelegate.accent != accent;
 }
